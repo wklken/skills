@@ -1,0 +1,11 @@
+[
+  {"query": "根据这份 review comments 和当前代码，先分析选项，再一项项跟我问答确认。", "should_trigger": true},
+  {"query": "这几个设计取舍逐题讨论，我可能会追问几轮，确认后再下一题。", "should_trigger": true},
+  {"query": "沿着刚才的方案开始问答，先聊旧版本兼容，最后我需要时再整理 FAQ。", "should_trigger": true},
+  {"query": "Walk me through this report one item at a time, recommend a decision, and wait for discussion before advancing.", "should_trigger": true},
+  {"query": "核实这份 review 报告，直接输出完整验证报告，先不要交互。", "should_trigger": false},
+  {"query": "从零 review 这个 PR，找出全部问题。", "should_trigger": false},
+  {"query": "这些结论已经确认，直接修复并提交 PR。", "should_trigger": false},
+  {"query": "Grill my new product idea and stress-test the plan through an interview.", "should_trigger": false},
+  {"query": "把这篇说明文档改写成 FAQ，不需要讨论或决策。", "should_trigger": false}
+]
