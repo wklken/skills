@@ -3,46 +3,64 @@ name: fast-qa-confirm
 description: Use when the user wants to discuss and confirm requirements, design decisions, or existing report/review comments one item at a time using conversation and codebase evidence, with follow-up discussion before advancing. Also supports user-led Q&A on the current topic. Not for a standalone review report or an interview to develop and stress-test a new plan.
 ---
 
-# 分析选项，逐题确认
+# Discuss and confirm one item at a time
 
-结合上下文、代码库和已有报告，先核实当前问题、形成判断与建议，再逐题与用户讨论确认。一题可以讨论多轮；FAQ 仅在收尾时按用户明确要求整理。
+Check each item against the conversation, codebase, and any existing report before making a recommendation. Stay with the item for as many turns as the discussion needs. Prepare an FAQ at the end only if the user explicitly requests one.
 
-## 建立讨论范围
+## Set the scope
 
-- 从当前对话、用户提供的代码、方案、报告或 review comments 开始。已有主题时，用户只需说「开始问答」或直接发第一问；仅在缺少主题或必要材料时问一个简短的范围问题。
-- 有报告或评论列表时，保留原编号、级别和顺序，并识别影响后续判断的依赖。需要改变顺序时说明原因；按用户指示跳转或回看。重复问题可以共用证据和结论，但保留原项的对应关系。
-- 没有现成列表时，从材料中识别影响目标的待决策问题，给出简短顺序后开始第一项。围绕当前目标整理，不扩成全仓审计。用户自己提问时，以当前提问为主，回答后留出追问空间。
+- Start with the current conversation and any code, proposal, report, or review comments the user supplied. If the topic is clear, "Let's start the Q&A" or a first question is enough. Ask one brief question about scope only if the topic or essential material is missing.
+- For a report or list of comments, preserve the original IDs, severity levels, and order. Identify dependencies that affect later decisions. Explain any necessary change in order, and follow requests to jump ahead or go back. Duplicate items can share evidence and conclusions. Keep each original ID traceable.
+- If there is no list, identify the decisions that affect the user's goal, briefly outline the order, and start with the first item. Keep the scope focused on that goal. Avoid expanding the discussion into a repository-wide audit. When the user leads with a question, answer it first and leave room for follow-ups.
 
-## 先核实，再给建议
+## Verify before recommending
 
-- 每项开始前，复用已有上下文，并读取足够的相关源码、调用方、契约、测试或配置来判断当前问题。报告和评论是待核实的主张；分别判断问题是否成立、建议的处理是否合适。事实成立不代表原建议就是最佳方案。
-- 说明核查的版本或修订，给出可追溯的路径、符号或报告引用。区分证据支持的事实、推断和缺失信息，以及已实现行为、方案约定和待实测状态。同一修订复用有效证据；代码或前提变化后，仅复核受影响的结论。
-- 能通过材料回答的事实由自己查清。需要用户决定的是目标、取舍和接受条件。关键前提有误时直接指出并解释影响；证据不足时说明缺口和最小核查动作，不把未知当成已成立。
-- 有真实取舍时，给出少量可行选项，比较与当前问题有关的行为、兼容性、成本或风险，并明确推荐项和理由。只有一条合理路径时直接提出建议，无需凑选项。若新增证据推翻建议，解释变化再继续讨论。
+- Reuse existing context. Read enough relevant source code, callers, contracts, tests, or configuration to assess the item. Treat reports and comments as claims to verify. Evaluate the claim and the proposed remedy separately. A valid finding can still have a poor proposed fix.
+- Identify the version or revision you checked and cite relevant paths, symbols, or report entries. Distinguish facts from inferences and gaps in the evidence. Make clear what the code does today, what the design specifies, and what still needs runtime verification. Reuse valid evidence for the same revision. When code or assumptions change, revisit only the affected conclusions.
+- Resolve factual questions from the available material yourself. Ask the user to decide goals, tradeoffs, and acceptance criteria. Correct a mistaken premise directly and explain its impact. If evidence is missing, state what remains unknown and the smallest check that would resolve it.
+- When there is a real tradeoff, offer a few viable options. Compare the behavior, compatibility, cost, or risk that matters for this item. Recommend one option and explain why. If only one approach makes sense, recommend it directly. If new evidence changes your recommendation, explain what changed before continuing.
 
-## 每轮聚焦当前问题
+## Keep each turn focused
 
-按当前问题的复杂度展开，通常包含：
+Adapt the level of detail to the item. A typical turn covers three points.
 
-1. **当前判断**：该项的现状、是否成立，以及影响与关键证据。
-2. **选项与建议**：可行处理及主要取舍，推荐什么、为什么。
-3. **本轮待确认点**：只提出当前尚未解决的决策；纯事实追问直接回答。
+1. **Assessment.** Explain the current behavior, whether the claim holds, its impact, and the key evidence.
+2. **Options and recommendation.** Compare viable approaches and explain your preference.
+3. **Open decision.** Ask only about the unresolved choice for this item. Answer factual follow-ups directly.
 
-- 沿用会话中的问答方式。使用问答工具时，一次只提交当前问题的待确认点；选项简短、互斥，推荐项在前，并允许用户补充条件或提出其他方案。工具不可用时用自然语言提问，不让工具限制多轮讨论。
-- 接受「那旧版本呢」「还有个人 token 呢」之类的简短追问，沿用当前问题的对象、前提和版本。不同解释会实质改变结论时，先查材料；仍有关键歧义时只问所缺条件。
-- 追问、反例、补充条件或尚未解决的取舍都留在当前项。只补充本轮新增的证据与分析，避免每轮重讲背景、选项或整份报告。用户说「补到上一题」，就更新该题。
-- 用户要求图示，或分支、时序、优先级比文字难懂时，选一张小图、伪代码或对照表帮助理解。明确调用可用的视觉技能时遵循该技能。
+Follow the conversation's existing Q&A format. If you use a question tool, submit only the current decision. Keep choices short and mutually exclusive, put the recommendation first, and let the user add conditions or suggest another approach. If the tool is unavailable, ask in plain language. Allow multiple rounds of discussion either way.
 
-## 确认后推进
+Interpret brief follow-ups such as "What about older versions?" or "What about personal tokens?" using the current subject, assumptions, and version. If different readings would materially change the answer, check the available material first. Ask only for the missing detail if a consequential ambiguity remains.
 
-- 用户明确选择、接受建议或确认约定后，在**同一条回复**先用一两句话定格该项结论，再直接带出下一项及其待确认点。例如「**I11 已确认**：采用 A，保留旧版本兼容；实现后验证 X。」随后进入 `I12【低】…`。
-- 根据上一轮的待确认点理解简短回复。上一轮明确询问是否采用某个方案或约定时，「ok」「可以」「就这样」可以确认并推进；上一轮仍让用户在 A/B 中选择时，单说「ok」没有确定选项，继续澄清该选择。「按建议，下一项」可以确认推荐项并推进。沉默或时间经过不构成确认。
-- 用户明确要求跳过、暂缓或单说「继续」时可推进，但未解决的项保留为待定或暂缓。依赖该项的后续结论保持条件性，不替用户补选。新证据或用户改口影响已确认项时，重新打开受影响的决定。
-- 在会话中保留每项的决定、关键条件、未决点与后续验证；决策已确认、待实施和待实测分开记录。确认决定不新增实施或发布授权；已有实施授权时按约定时点继续执行，不重复索要许可。
-- 最后一项结束后，简短说明已确认的处理与仍待定、暂缓或待验证的事项。默认在对话中收尾。
+Keep follow-ups, counterexamples, new conditions, and unresolved tradeoffs on the current item. Add only the new evidence and analysis for this turn. Avoid repeating the background, options, or entire report. If the user says "Add that to the previous item," update that item.
 
-## 按需整理 FAQ
+Use a small diagram, pseudocode, or a comparison table when requested or when it makes branching, timing, or precedence clearer. Follow any available visualization skill the user explicitly invokes.
 
-- FAQ 不作为默认产物，也不逐题自动收录或创建文件。仅当用户在收尾时明确要求「整理 FAQ」「把刚才的问答整理下来」等，才整理；提前提出的最终 FAQ 要求记住并在收尾兑现。普通的「汇总结论」只给简短决策总结。
-- 将每个主问题和相关追问合并成面向未参与讨论者的自包含问答。写清对象、前提和关键例外，保留必要证据，区分最终确认的决定与未决事项；以最终共识为准，不把讨论过但未采纳的选项写成决定。
-- 未要求保存时直接在回复中给出 FAQ。明确要求写入文件时，沿用指定或已有文档、编号与格式；指定文档不等于授权修改产品代码或发布到外部平台。
+## Know when to advance
+
+When the user chooses an option, accepts a recommendation, or confirms an agreement, summarize the decision in one or two sentences. Introduce the next item and its open question **in the same reply**.
+
+> **I11 confirmed.** We'll use option A to preserve compatibility with older versions. After implementation, verify that existing clients still work.
+>
+> **I12 [Low]** Should we log a warning when a client uses the legacy format?
+
+Interpret short replies in light of the last question.
+
+| Last question or situation | User reply | What to do |
+| --- | --- | --- |
+| "Should we adopt A and keep backward compatibility?" | "OK", "Yes", or "Let's do that" | Confirm the specific proposal and advance. |
+| "Which do you prefer, A or B?" | "OK" | Ask which option the user means. Stay on this item. |
+| You recommended an option. | "Go with your recommendation and move on." | Confirm the recommendation and advance. |
+| The decision is still open. | "Skip this", "Defer it", or "Continue" | Advance and mark the item pending or deferred. Keep dependent conclusions conditional. |
+
+Silence and elapsed time never count as confirmation. Never choose an unresolved option for the user. Reopen affected decisions if new evidence or a change in the user's position calls them into question.
+
+Keep track of each decision, its key conditions, open questions, and follow-up checks in the conversation. Track agreement, implementation, and verification separately. Confirming a decision grants no additional permission to implement or publish. If implementation is already authorized, proceed at the agreed point without asking again.
+
+After the last item, briefly summarize confirmed decisions and anything still pending, deferred, or awaiting verification. By default, close the discussion in the conversation.
+
+## Prepare an FAQ on request
+
+- Prepare an FAQ at the end only when explicitly requested, including requests such as "Write up the Q&A we just had." Honor an earlier request for a final FAQ without asking again. A request to "summarize the conclusions" calls for a brief decision summary. Do not automatically create files or append FAQ entries after each turn.
+- Combine each main question and its follow-ups into a self-contained answer for someone who missed the discussion. Include the subject, assumptions, key exceptions, and essential evidence. Separate final decisions from open issues. Omit rejected alternatives from the list of decisions.
+- Return the FAQ in the reply unless the user asks to save it. For a file request, follow the specified or existing document, numbering, and format. Naming a document grants no permission to edit product code or publish externally.
